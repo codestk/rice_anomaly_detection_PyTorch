@@ -1,5 +1,15 @@
 แกหแกห
 
+## 2026-11-29
+
+- New `onefileV23.py` (copy of `onefileV21.py`, NOT V22: V22's defect-size gate is not included) with a faster Color (HSV) path. Goal: keep Color available to catch foreign objects YOLO was never trained on, without slowing detection.
+- Problem measured on the live log: turning Color on in Hybrid raised frame time from ~16 ms to ~25-35 ms (Color cost ~10-15 ms, more than YOLO 26s at ~9 ms). Cause in V21: full 1280x1024 frame uploaded to GPU, ~20 full-size float tensor ops for HSV, `.cpu()` sync, then 6 full-size morphology passes + findContours per hue on the CPU (18 passes with 3 hues).
+- V23: new `AnomalyDetector._color_masks_fast()` resizes the frame by `color_downscale` (default 2 = half width/height) with INTER_AREA, `cv2.cvtColor(BGR2HSV)` + `cv2.inRange` on the CPU (same hue/sat/val limits, hue_tolerance and low/high swap as the V21 GPU path). New `_contours_from_color_mask()` runs the same OPEN x1 / CLOSE x2 cleanup with a kernel scaled to the smaller mask (3x3 at scale 2), applies `contour_area_threshold` in full-size pixels, and scales contours back to full-frame coordinates. Used in both Color mode and Hybrid. Recon, YOLO, ejector, servo and danger logic are unchanged; Color still never fires the ejector or servo.
+- `[PERF]` / `[PERF][SLOW]` lines now include `color=..ms` (`AnomalyDetector._last_color_ms`, reset every frame).
+- Offline test on three 1280x1024 frames (default hue settings, 3 hues on): old full-size CPU path 10-12 ms, V23 2.9-3.7 ms; box count 6-7% lower (tiny specks merged or dropped), box positions within a few pixels. Not yet tested on the live rail or GPU machine.
+- Note: with the default Hue1 range (H 15-35, S>=60, V>=120) about 150-190 regions per frame matched on plain rice/tray in the new camera; Hue ranges must be re-tuned before Color is useful for foreign objects.
+- Files: `onefileV23.py` (new), `HISTORY.md`. Verified with `python3 -m py_compile onefileV23.py`.
+
 ## 2026-11-25
 
 - New `onefileV22.py` (copy of `onefileV21.py`) with a **defect size gate for the air ejector**. Problem: the camera magnifies grains, so tiny spots look large and many good grains were blown out (ejector classes `paddy,Black_head,dot_dust,Discolored_Grain,Damaged_Grain,rice_big_dot`).
