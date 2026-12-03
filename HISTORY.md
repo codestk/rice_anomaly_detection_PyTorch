@@ -1,5 +1,14 @@
 แกหแกห
 
+## 2026-12-03
+
+- New `onefileV24.py` (copy of `onefileV23.py`): the Detections counter and the Detection Summary count **YOLO detections only**.
+- Reason: on 2026-12-03 three test samples gave "Detections 21" with "Anomaly (Color): 21" and "Anomaly (Model): 2". Color and Recon hits were counted every frame and mixed into the summary the owner uses to judge rice quality.
+- Changes in `DetectionWorker.process_frame`: `anomaly_count` and `_record_detection_summary` now run only when the frame has YOLO labels, and only those labels are recorded. Recon-mode training captures are still saved but no longer counted. The summary header says "นับเฉพาะ YOLO, ไม่รวม Color/Recon".
+- Unchanged: Color/Recon boxes, beep, Stop-feeder pause, service breaker, auto-save, ejector, servo and danger logic.
+- Still counted **per frame**, not per grain: one paddy seen in 15 frames still shows 15. Per-grain counting (tracking IDs + count line, class by majority vote) is the planned next step and has not been implemented.
+- Files: `onefileV24.py` (new), `HISTORY.md`. Verified with `python3 -m py_compile onefileV24.py`.
+
 ## 2026-11-29
 
 - New `onefileV23.py` (copy of `onefileV21.py`, NOT V22: V22's defect-size gate is not included) with a faster Color (HSV) path. Goal: keep Color available to catch foreign objects YOLO was never trained on, without slowing detection.
