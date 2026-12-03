@@ -1,5 +1,16 @@
 แกหแกห
 
+## 2026-12-03 (V24 redone from V23)
+
+- The owner removed the earlier V24/V25/V26 experiments from the folder and asked for a fresh `onefileV24.py` built from `onefileV23.py`. The entries below about the old V24 (YOLO-only counting), V25 and V26 (count line, action gate) describe files that are no longer in this folder.
+- New `onefileV24.py` = V23 plus an **eject line**. The air ejector fires only for Ejector-class YOLO boxes whose centre has passed a horizontal line at the middle of the frame (`eject_line_ratio = 0.5`; objects flow top to bottom, `eject_flow_down = True`). Goal: every shot happens at the same rail position, so the ejector timing is more accurate.
+- Code: `AnomalyDetector.last_yolo_boxes` (bbox per YOLO detection, same order as `last_yolo_detections`), cleared on non-YOLO modes and on reset. In `DetectionWorker.process_frame` the labels/ids/confidences passed to `_get_relay_yolo_hits` are filtered to boxes past the line; everything else uses the unfiltered lists. A blue line with "Eject line" is drawn on the displayed frame only (after saving).
+- Unchanged from V23: dangerous classes (feeder off, alarm, servo) and Stop feeder still act on the first frame anywhere; counting, Color/Recon, captures. An ejector-class object first seen below the line still fires at once.
+- Follow-up (same day): line moved up to `eject_line_ratio = 0.3` (30 % from the top, about y = 307 px at 1024).
+- To switch the line off: `self.eject_line_enabled = False` in `DetectionWorker.__init__`.
+- After moving the shot point to the middle of the frame, re-tune the ejector trigger delay on the live rail.
+- Files: `onefileV24.py` (new), `HISTORY.md`. Verified with `python3 -m py_compile onefileV24.py`. Not yet tested on the live rail.
+
 ## 2026-12-03 (V26 test)
 
 - New `onefileV26.py` (copy of `onefileV25.py`), the owner's option A: **YOLO boxes drive the machine only after they reach the count line**. Reason: in V25 a dangerous class (Lay_eggs) stopped the rail on its first frame above the line, so it never crossed and "Line count" stayed 0.
