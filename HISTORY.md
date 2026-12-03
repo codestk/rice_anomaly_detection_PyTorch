@@ -1,5 +1,16 @@
 แกหแกห
 
+## 2026-12-03 (later)
+
+- New `onefileV25.py` (copy of `onefileV24.py`) for testing **per-object counting at a count line**. The owner wants the summary to say "paddy 1", not "paddy 15", so it can be used to grade rice.
+- `DetectionWorker._update_line_count()` uses no external tracker and needs no new package. Each YOLO box centre is linked to the nearest point from the previous frames (|dx| <= 80 px, |dy| <= 220 px; unmatched points are kept 0.30 s to cover missed frames). When a link crosses the horizontal line (default at 50 % of the frame height) the object is counted once. The class is the label with the highest summed confidence over that object's frames (majority vote), so class flicker does not add counts.
+- `AnomalyDetector.last_yolo_boxes` (bbox, label, conf) is filled in `_apply_yolo_results` and cleared on reset.
+- The line and "Line count: N" are drawn on the displayed frame after saving, so saved images are unchanged. The summary shows "นับตอนข้ามเส้น (จำนวนชิ้น)" per class first, then the old per-frame count for comparison. `reset_counter` clears both.
+- Settings are attributes in `DetectionWorker.__init__`: `count_line_enabled`, `count_line_ratio`, `count_match_max_dx`, `count_match_max_dy`, `count_track_max_age`. There is no UI for them yet.
+- Offline simulation: 1 paddy at 65 px/frame gave 1; paddy + stone + discoloured gave 3 (each 1); with 20 % of frames missed, 9 of 10 runs counted 3 and 1 run counted 2; 120 px/frame gave 1; two paddy following in the same column gave 2. Known limits: an object first detected after the line is not counted; objects closer than about 80 px may be merged or swapped. Not yet tested on the live rail.
+- Counting only; ejector, servo, danger, Color/Recon behaviour are unchanged from V24.
+- Files: `onefileV25.py` (new), `HISTORY.md`. Verified with `python3 -m py_compile onefileV25.py`.
+
 ## 2026-12-03
 
 - New `onefileV24.py` (copy of `onefileV23.py`): the Detections counter and the Detection Summary count **YOLO detections only**.
