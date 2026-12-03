@@ -1,5 +1,17 @@
 แกหแกห
 
+## 2026-12-03 (V26 test)
+
+- New `onefileV26.py` (copy of `onefileV25.py`), the owner's option A: **YOLO boxes drive the machine only after they reach the count line**. Reason: in V25 a dangerous class (Lay_eggs) stopped the rail on its first frame above the line, so it never crossed and "Line count" stayed 0.
+- `_update_line_count()` now also returns, per YOLO box, whether its centre is past the line (`_line_det_past`; objects flow top to bottom, `count_flow_down = True`). In `process_frame` the YOLO labels/ids/confidences used for the ejector, danger stop, servo, stop-feeder pause, beep and Detections count are filtered to boxes past the line. Capture-only class images are still saved as soon as the class is seen. A frame whose only anomaly is a YOLO box before the line is not an anomaly yet; Color/Recon anomalies are unchanged.
+- Counting: once per object when it reaches the line, either by a crossing link or by being first seen just past the line (within `count_match_max_dy`). Objects first seen far below the line are not counted, to avoid counting a lost object twice.
+- Safety fallback: a dangerous-class object seen before the line that is lost (no match for `count_track_max_age` = 0.30 s) before reaching it still triggers the danger actions and is counted (`[LINE] ... danger fallback` in the console). Ejector-class objects get no late fallback, because a late shot would hit the wrong grains.
+- After a gap of more than 1 s between processed frames (pause or stop), old points are dropped without the fallback, so an object still lying on a stopped rail does not fire twice.
+- To switch back to acting at once: set `self.action_gate_enabled = False` in `DetectionWorker.__init__`. Line position: `count_line_ratio` (0.5 = middle). There is no UI for these settings.
+- **Timing changes**: actions now happen when the object reaches the line, about 0.25-0.3 s later than first sight at about 32 fps (offline simulation: line reached about 9 frames after entering from the top). Re-tune the ejector delay and the servo trigger delay, or move the line up.
+- Offline simulation: paddy + stone + Lay_eggs gave 3 (1 each), also with 20 % missed frames in 10 of 10 runs; an object vanishing before the line triggered the fallback; a 3 s pause did not. Not yet tested on the live rail.
+- Files: `onefileV26.py` (new), `HISTORY.md`. Verified with `python3 -m py_compile onefileV26.py`.
+
 ## 2026-12-03 (later)
 
 - New `onefileV25.py` (copy of `onefileV24.py`) for testing **per-object counting at a count line**. The owner wants the summary to say "paddy 1", not "paddy 15", so it can be used to grade rice.
