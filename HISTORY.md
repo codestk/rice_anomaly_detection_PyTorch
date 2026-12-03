@@ -10,6 +10,7 @@
 - To switch back to acting at once: set `self.action_gate_enabled = False` in `DetectionWorker.__init__`. Line position: `count_line_ratio` (0.5 = middle). There is no UI for these settings.
 - **Timing changes**: actions now happen when the object reaches the line, about 0.25-0.3 s later than first sight at about 32 fps (offline simulation: line reached about 9 frames after entering from the top). Re-tune the ejector delay and the servo trigger delay, or move the line up.
 - Offline simulation: paddy + stone + Lay_eggs gave 3 (1 each), also with 20 % missed frames in 10 of 10 runs; an object vanishing before the line triggered the fallback; a 3 s pause did not. Not yet tested on the live rail.
+- Follow-up: line moved up to `count_line_ratio = 0.3` (30 % from the top, y about 307 px at 1024) so most objects are seen before the line and the machine reacts sooner. The count window below the line (220 px) now reaches about 527 px.
 - Files: `onefileV26.py` (new), `HISTORY.md`. Verified with `python3 -m py_compile onefileV26.py`.
 
 ## 2026-12-03 (later)

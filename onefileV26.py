@@ -1165,7 +1165,7 @@ class DetectionWorker(QObject):
         self.detection_summary = {}
         # V25: count each object once when its centre crosses a horizontal line.
         self.count_line_enabled = True
-        self.count_line_ratio = 0.5      # line position: 0 = top, 1 = bottom of the frame
+        self.count_line_ratio = 0.3      # line position: 0 = top, 1 = bottom of the frame (V26: 0.3)
         self.count_match_max_dx = 80     # px: max sideways move between frames
         self.count_match_max_dy = 220    # px: max move along the rail between frames
         self.count_track_max_age = 0.30  # s: keep an unmatched point this long (missed frames)
