@@ -2090,9 +2090,9 @@ class DetectionWorker(QObject):
         try:
             h, w = frame.shape[:2]
             y = int(h * float(self.count_line_ratio))
-            cv2.line(frame, (0, y), (w - 1, y), (255, 255, 0), 2)
+            cv2.line(frame, (0, y), (w - 1, y), (255, 0, 0), 2)
             cv2.putText(frame, f'Line count: {self.line_count_total}', (10, max(25, y - 10)),
-                        cv2.FONT_HERSHEY_SIMPLEX, 1.0, (255, 255, 0), 2)
+                        cv2.FONT_HERSHEY_SIMPLEX, 1.0, (255, 0, 0), 2)
         except Exception:
             pass
 
