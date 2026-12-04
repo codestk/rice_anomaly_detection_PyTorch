@@ -2022,9 +2022,12 @@ class DetectionWorker(QObject):
             try:
                 h, w = processed_frame.shape[:2]
                 y = int(h * float(self.eject_line_ratio))
-                cv2.line(processed_frame, (0, y), (w - 1, y), (255, 0, 0), 2)
+                # Green dashed line (BGR).
+                dash, gap = 20, 12
+                for x0 in range(0, w, dash + gap):
+                    cv2.line(processed_frame, (x0, y), (min(x0 + dash, w - 1), y), (0, 255, 0), 2)
                 cv2.putText(processed_frame, 'Eject line', (10, max(25, y - 10)),
-                            cv2.FONT_HERSHEY_SIMPLEX, 1.0, (255, 0, 0), 2)
+                            cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 255, 0), 2)
             except Exception:
                 pass
         self.result_ready.emit(processed_frame, original_frame, mse, is_anomaly, self.anomaly_count)
