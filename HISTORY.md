@@ -1,5 +1,13 @@
 แกหแกห
 
+## 2026-12-04
+
+- `onefileV24.py` (same day, small UI change): the eject line is drawn as a magenta (BGR 255,0,255) dashed line, 3 px thick, with a magenta "Eject line" label, so it stands out on the white rail.
+- New `onefileV25.py` (copy of `onefileV24.py`): a **Hide/Show Color Panel** button in the bottom button row (next to Save Settings). It hides the right-hand colour panel (Hue1/Hue2/Hue3, Hue Tolerance, Sample Target, samples) and shrinks the window with `adjustSize()` (not when maximised). While the panel is hidden and any hue is enabled, the button reads "Show Color Panel (Color ON)" as a reminder that colour detection still runs. Hiding changes the controls only, not detection.
+- The panel's `right` layout now sits in a `QWidget` (`self.color_panel`). The state is saved as `color_panel_visible` by Save Settings and restored in `_load_settings`.
+- Fix (same day): the button did nothing because the click handler passed the inverted value (it asked to show a panel that was already shown). It now passes `self.color_panel.isHidden()`. Checked in an offscreen PyQt6 run with stubbed torch/camera modules: click 1 hides (window 1472 to 1312 px wide, text "Show Color Panel (Color ON)"), click 2 shows again.
+- Files: `onefileV25.py` (new), `HISTORY.md`. Verified with `python3 -m py_compile onefileV25.py`.
+
 ## 2026-12-03 (V24 redone from V23)
 
 - The owner removed the earlier V24/V25/V26 experiments from the folder and asked for a fresh `onefileV24.py` built from `onefileV23.py`. The entries below about the old V24 (YOLO-only counting), V25 and V26 (count line, action gate) describe files that are no longer in this folder.
