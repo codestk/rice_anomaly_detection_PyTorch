@@ -3475,6 +3475,12 @@ class MainWindow(QMainWindow):
         self.save_settings_btn = QPushButton('Save Settings')
         self.save_settings_btn.setToolTip('Save all current settings to config.ini. Settings are no longer saved automatically on close.')
         self.save_settings_btn.clicked.connect(self._save_settings_clicked)
+        # Red so it is not pressed by mistake (it overwrites config.ini).
+        self.save_settings_btn.setStyleSheet(
+            'QPushButton { background-color: #c62828; color: white; font-weight: bold; }'
+            'QPushButton:hover { background-color: #e53935; }'
+            'QPushButton:pressed { background-color: #8e0000; }'
+        )
 
         buttons.addWidget(self.start_btn)
         buttons.addWidget(self.pause_btn)
